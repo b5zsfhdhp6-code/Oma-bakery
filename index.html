@@ -1,0 +1,220 @@
+# -*- coding: utf-8 -*-
+import http.server
+import socketserver
+
+PORT = 8000
+HTML_CONTENT = """<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Oma Â· bakery & cafÃ©</title>
+    <link href="https://fonts.googleapis.com/css2?family=Coiny&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+    <style>
+        :root { --p: #FDB76A; --s: #8E3F1E; --c: #FFF1DC; --w: #FFF; --t: #3D1B0B; --rad: 24px; }
+        * { box-sizing: border-box; margin: 0; padding: 0; scroll-behavior: smooth; font-family: 'Nunito', sans-serif; }
+        body { background: var(--c); color: var(--t); line-height: 1.5; }
+        h1, h2, h3, .logo { font-family: 'Coiny', cursive; color: var(--s); }
+        .container { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+        .btn { display: inline-flex; align-items: center; gap: 8px; background: var(--s); color: var(--w); padding: 12px 28px; border-radius: var(--rad); font-weight: 700; border: none; cursor: pointer; transition: .3s; text-decoration: none; }
+        .btn:hover { background: var(--p); color: var(--s); transform: translateY(-2px); }
+        
+        .header { position: fixed; top: 0; width: 100%; z-index: 10; background: rgba(255,241,220,0.9); backdrop-filter: blur(8px); padding: 15px 0; }
+        .header .container { display: flex; justify-content: space-between; align-items: center; }
+        .nav { display: flex; gap: 20px; list-style: none; }
+        .nav a { text-decoration: none; color: var(--t); font-weight: 700; }
+        .nav a:hover { color: var(--s); }
+        .burger { display: none; background: none; border: none; color: var(--s); cursor: pointer; }
+
+        .hero { padding: 140px 0 60px; text-align: center; background: linear-gradient(135deg, var(--c), #FFF); }
+        .hero h1 { font-size: 3rem; margin-bottom: 15px; }
+        .hero p { max-width: 500px; margin: 0 auto 30px; font-weight: 700; opacity: 0.8; }
+        
+        .cup { position: relative; display: inline-block; margin-top: 30px; }
+        .cup-icon { font-size: 70px!important; color: var(--s); }
+        .steam { position: absolute; top: -20px; left: 50%; transform: translateX(-50%); display: flex; gap: 5px; }
+        .line { width: 3px; height: 15px; background: var(--p); border-radius: 2px; animation: st 2s infinite linear; }
+        .line:nth-child(2) { animation-delay: .4s; }
+        .line:nth-child(3) { animation-delay: .8s; }
+        @keyframes st { 0% { transform: translateY(5px); opacity: 0; } 50% { opacity: .6; } 100% { transform: translateY(-10px); opacity: 0; } }
+
+        section { padding: 80px 0; }
+        .bg-w { background: var(--w); }
+        .title { text-align: center; font-size: 2.2rem; margin-bottom: 40px; }
+        
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
+        .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-top: 25px; }
+        .fact { background: var(--c); padding: 15px; border-radius: 15px; text-align: center; font-weight: 700; }
+
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 25px; }
+        .card { background: var(--w); border-radius: var(--rad); overflow: hidden; box-shadow: 0 5px 15px rgba(142,63,30,0.05); display: flex; flex-direction: column; transition: .3s; }
+        .card:hover { transform: translateY(-5px); }
+        .card-img { height: 180px; background: linear-gradient(45deg, var(--c), var(--p)); display: flex; align-items: center; justify-content: center; color: var(--s); }
+        .card-img span { font-size: 50px!important; }
+        .card-body { padding: 20px; flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between; }
+        .card-flex { display: flex; justify-content: space-between; align-items: center; margin-top: 15px; }
+        .price { font-size: 1.25rem; font-weight: 700; color: var(--s); }
+
+        .p-card { background: var(--c); padding: 20px; border-radius: 15px; margin-bottom: 15px; display: flex; gap: 15px; }
+        .bonus { background: linear-gradient(135deg, var(--s), #5E260F); color: var(--c); padding: 30px; border-radius: var(--rad); }
+        .bonus h3 { color: var(--p); margin-bottom: 15px; }
+
+        .info { display: flex; flex-direction: column; gap: 20px; }
+        .info-item { display: flex; gap: 10px; }
+        iframe { width: 100%; height: 350px; border: none; border-radius: var(--rad); }
+
+        .footer { background: var(--s); color: var(--c); padding: 40px 0; text-align: center; }
+        .footer .nav { justify-content: center; margin: 20px 0; }
+        .footer a { color: var(--c); }
+
+        .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); backdrop-filter: blur(4px); z-index: 20; display: none; align-items: center; justify-content: center; }
+        .modal-body { background: var(--w); padding: 30px; border-radius: var(--rad); max-width: 400px; width: 90%; position: relative; }
+        .close { position: absolute; top: 15px; right: 15px; background: none; border: none; font-size: 24px; cursor: pointer; }
+        .form-g { margin-bottom: 15px; }
+        .form-g label { display: block; margin-bottom: 5px; font-weight: 700; color: var(--s); }
+        .form-g input { width: 100%; padding: 10px; border: 2px solid var(--c); border-radius: 10px; outline: none; }
+
+        @media (max-width: 768px) {
+            .grid-2, .grid-3 { grid-template-columns: 1fr; }
+            .nav { position: fixed; top: 0; right: -100%; width: 70%; height: 100vh; background: var(--c); flex-direction: column; padding: 80px 30px; transition: .3s; box-shadow: -5px 0 15px rgba(0,0,0,0.1); }
+            .nav.active { right: 0; }
+            .burger { display: block; }
+            .facts { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <div class="container">
+            <a href="#" class="logo" style="font-size: 1.5rem; text-decoration: none;">Oma.</a>
+            <ul class="nav" id="menu">
+                <li><a href="#about">о нас</a></li>
+                <li><a href="#catalog">акции</a></li>
+                <li><a href="#promo">отзывы</a></li>
+                <li><a href="#contacts">как нас найти</a></li>
+            </ul>
+            <button class="burger" onclick="document.getElementById('menu').classList.toggle('active')"><span class="material-icons-round">menu</span></button>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div class="container">
+            <h1>рады приветствовать ВАС.</h1>
+            <p> скидка 1.000р на первые 3 посещения при предъявлении промокода "ОТКРЫТИЕ"</p>
+            <a href="#catalog" class="btn">к покупкам <span class="material-icons-round">restaurant_menu</span></a>
+            <div class="cup">
+                <div class="steam"><div class="line"></div><div class="line"></div><div class="line"></div></div>
+                <span class="material-icons-round cup-icon">local_cafe</span>
+            </div>
+        </div>
+    </section>
+
+    <section id="about" class="bg-w">
+        <div class="container grid-2">
+            <div>
+                <h2 class="title" style="text-align: left; margin-bottom: 20px;">немного о пекарни Oma</h2>
+                <p>OMA-это наша семейная пекарня, где каждый день начинается с аромата свежего хлеба. Мы выпекаем по классическим и авторским рецептам, используя только натуральные ингредиенты. Заглядывайте к нам за хрустящим багетом  к завтраку или за нежными круассанами к кофе!</p>
+                <div class="facts">
+                    <div class="fact"><span class="material-icons-round" style="color:var(--s)">pan_tool</span><br>стерильное приготовление</div>
+                    <div class="fact"><span class="material-icons-round" style="color:var(--s)">schedule</span><br>доставляем заказы вовремя</div>
+                    <div class="fact"><span class="material-icons-round" style="color:var(--s)">favorite</span><br>готовим с любовью</div>
+                </div>
+            </div>
+        <div class="card-img" style="height: 300px; border-radius: var(--rad); overflow: hidden;">
+  <img src="oma.jpg" alt="Выпечка Oma" style="width: 100%; height: 100%; object-fit: cover;">
+</div>
+    </section>
+
+    <section id="catalog">
+        <div class="container">
+            <h2 class="title">Акции недели</h2>
+            <div class="grid-3">
+                <div class="card">
+                    <div class="card-img"><span class="material-icons-round">bakery_dining</span></div>
+                    <div class="card-body">
+                        <h3>Корзина-сюрприз</h3>
+                        <p>Что внутри? Гарантировано: 2 сытных пирожка или круассана с начинкой, 2 сладкие слойки, 1 ремесленный хлеб на ваш выбор и 1 фирменный десерт недели от шеф-кондитера.</p>
+                        <div class="card-flex"><span class="price"></span><button class="btn" style="padding: 8px 15px;" onclick="openOrder('оформить заказ')">999р</button></div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-img"><span class="material-icons-round">cake</span></div>
+                    <div class="card-body">
+                        <h3>Сладкие будни</h3>
+                        <p>Скидка 15% на любой целый торт или бенто-торт с понедельника по четверг! Как получить? Просто выберите любой готовый торт с нашей витрины или оформите предзаказ на сайте с понедельника по четверг.</p>
+                        <div class="card-flex"><span class="price"></span><button class="btn" style="padding: 8px 15px;" onclick="openOrder('оформить заказ')">15%</button></div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-img"><span class="material-icons-round">coffee</span></div>
+                    <div class="card-body">
+                        <h3>Кофе за наш счёт</h3>
+                        <p>Второй кофе или чай в подарок при покупке любой выпечки по промокоду BAKERY2026!.</p>
+                        <div class="card-flex"><span class="price"></span><button class="btn" style="padding: 8px 15px;" onclick="openOrder('оформить заказ')">BAKERY2026!</button></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="promo" class="bg-w">
+        <div class="container grid-2">
+            <div>
+                <h2 class="title" style="text-align:left; margin-bottom:20px">ОТЗЫВЫ</h2>
+                <div class="p-card"><h4>Алексей</h4><p>«Самые вкусные круассаны в городе! Прямо как в Париже — хрустящие снаружи и нежные внутри. А хлеб на закваске теперь покупаем только здесь, он не черствеет по три дня. Спасибо за вашу любовь к делу!»
+ 
+                <div class="p-card"><h4>Мария</h4><p>«Заказывали здесь бенто-торт на день рождения дочки — это восторг! Красивый, не приторный, крем очень нежный. Теперь мы ваши навеки.»</p></div></p></div>
+            </div>
+            <div class="bonus">
+                <h3>слово основателю</h3>
+                <p><strong></strong> «Мы открыли эту пекарню, потому что верим: хороший день начинается с правильного хлеба и улыбки бариста. Каждый день мы лично проверяем качество муки, пробуем новые начинки и делаем всё, чтобы, заходя к нам, вы чувствовали себя как дома. Ждем вас в гости!»</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="contacts">
+        <div class="container grid-2">
+            <div class="info">
+                <h2 class="title" style="text-align:left; margin-bottom:0">адрес + часы работы</h2>
+                <div class="info-item"><span class="material-icons-round" style="color:var(--s)">place</span><p>Мурино, Романовская д4</p></div>
+                <div class="info-item"><span class="material-icons-round" style="color:var(--s)">schedule</span><p>Будни: с 08:00 до 21:00  Выходные: с 09:00 до 22:00 
+                </p></div>
+                <button class="btn" onclick="openOrder('связаться с нами')">связаться с нами</button>
+            </div>
+            <iframe src="https://yandex.ru/map-widget/v1/?ll=37.632180%2C55.760000&z=15&l=map"></iframe>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; OMA bakery 2026</p>
+        </div>
+    </footer>
+
+    <div class="modal" id="modal" onclick="if(event.target===this)this.style.display='none'">
+        <div class="modal-body">
+            <button class="close" onclick="document.getElementById('modal').style.display='none'">&times;</button>
+            <h3 id="m-title" style="margin-bottom:15px">спасибо за оставленную заявку!</h3>
+            <form onsubmit="event.preventDefault(); alert('спасибо за оставленную заявку!'); document.getElementById('modal').style.display='none'">
+                <div class="form-g"><label>ваше имя</label><input type="text" required></div>
+                <div class="form-g"><label>номер телефона</label><input type="tel" required placeholder="+7..."></div>
+                <button type="submit" class="btn" style="width:100%">оставить заявку</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const m = document.getElementById('modal');
+        function openOrder(item) {
+            document.getElementById('m-title').textContent = item;
+            m.style.display = 'flex';
+        }
+        document.querySelectorAll('#menu a').forEach(a => a.addEventListener('click', () => document.getElementById('menu').classList.remove('active')));
+    </script>
+</body>
+</html>
+"""
+
+2026 OMA. Все права защищены. Информация на сайте не является публичной офертой. | Политика конфиденциальности OMA
