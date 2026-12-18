@@ -1,9 +1,4 @@
-# -*- coding: utf-8 -*-
-import http.server
-import socketserver
-
-PORT = 8000
-HTML_CONTENT = """<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
@@ -11,6 +6,7 @@ HTML_CONTENT = """<!DOCTYPE html>
     <title>Oma Â· bakery & cafÃ©</title>
     <link href="https://fonts.googleapis.com/css2?family=Coiny&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
     <style>
         :root { --p: #FDB76A; --s: #8E3F1E; --c: #FFF1DC; --w: #FFF; --t: #3D1B0B; --rad: 24px; }
         * { box-sizing: border-box; margin: 0; padding: 0; scroll-behavior: smooth; font-family: 'Nunito', sans-serif; }
@@ -213,8 +209,6 @@ HTML_CONTENT = """<!DOCTYPE html>
         }
         document.querySelectorAll('#menu a').forEach(a => a.addEventListener('click', () => document.getElementById('menu').classList.remove('active')));
     </script>
+<p>2026 OMA. Все права защищены. Информация на сайте не является публичной офертой.</p>
 </body>
 </html>
-"""
-
-2026 OMA. Все права защищены. Информация на сайте не является публичной офертой. | Политика конфиденциальности OMA
